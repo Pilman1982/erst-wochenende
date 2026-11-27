@@ -70,7 +70,9 @@ Die Seite nimmt die EHL-Hausschriften, wenn sie auf dem Gerät installiert sind.
 
 ## Firebase einrichten (einmalig)
 
-Noch nicht eingerichtet. Die Schritte stehen im Bauplan, Task 14. Kurz:
+Eingerichtet am 27.11.2026: Projekt `erst-wochenende` (Spark), Web-App «Erst Wochenende Web», Firestore `(default)` in `europe-west6`, Regeln veröffentlicht, Leitungskonto in `einstellungen/leitung` eingetragen. Gegen die echte Datenbank geprüft (Handy ohne Anmeldung, ganzes Spiel mit Beenden und Semesterwertung).
+
+Für ein neues Projekt die Schritte aus dem Bauplan, Task 14. Kurz:
 
 1. Projekt «Erst Wochenende» anlegen (Gratis-Stufe), Web-App registrieren.
 2. Authentication: E-Mail/Passwort einschalten, Domain `pilman1982.github.io` autorisieren, das Konto der Leitung unter «Benutzer» anlegen.
