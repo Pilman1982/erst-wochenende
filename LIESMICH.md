@@ -72,6 +72,8 @@ Die Seite nimmt die EHL-Hausschriften, wenn sie auf dem Gerät installiert sind.
 
 Eingerichtet am 27.11.2026: Projekt `erst-wochenende` (Spark), Web-App «Erst Wochenende Web», Firestore `(default)` in `europe-west6`, Regeln veröffentlicht, Leitungskonto in `einstellungen/leitung` eingetragen. Gegen die echte Datenbank geprüft (Handy ohne Anmeldung, ganzes Spiel mit Beenden und Semesterwertung).
 
+Online seit 27.11.2026: <https://pilman1982.github.io/erst-wochenende/> (GitHub Pages aus `main`, Ordner `/`). Leitung unter `#/leitung`.
+
 Für ein neues Projekt die Schritte aus dem Bauplan, Task 14. Kurz:
 
 1. Projekt «Erst Wochenende» anlegen (Gratis-Stufe), Web-App registrieren.
