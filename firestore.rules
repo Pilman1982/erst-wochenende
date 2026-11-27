@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// Erst Wochenende, wenn… – Sicherheitsregeln für Cloud Firestore. Gehört zu js/store/firebase.js.
+//
+// Wer ist wer:
+//   - Leitung: mit E-Mail und Passwort angemeldet UND ihre UID steht in einstellungen/leitung { uids: [...] }.
+//     Dieses Dokument legt Michael von Hand in der Konsole an. Kein Gerät kann es ändern.
+//   - Handys: NICHT angemeldet. Ihr Ausweis ist ein geheimer Teamschlüssel (24 Zeichen), der zugleich die Kennung
+//     ihres Team-Dokuments ist. Teams lassen sich nicht auflisten, nur mit dem Schlüssel lesen.
+//
+// Lösungen, Tipps und Beamer-Angaben stehen nur in runden/{id} (nur Leitung). Der Laptop der Leitung entscheidet
+// als Schiedsrichter und schreibt den Stand ins Team-Dokument.
+//
+// Kosten: Jedes get() zählt als Lesezugriff. Billige Bedingungen stehen vorn.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function istLeitung() {
+      return request.auth != null
+        && request.auth.uid in get(/databases/$(database)/documents/einstellungen/leitung).data.uids;
+    }
+
+    function spiel(code) {
+      return get(/databases/$(database)/documents/spiele/$(code)).data;
+    }
+
+    match /einstellungen/{id} {
+      allow read: if istLeitung();
+      allow write: if false;
+    }
+
+    match /runden/{id} {
+      allow read, write: if istLeitung();
+    }
+
+    match /klassen/{id} {
+      allow read, write: if istLeitung();
+    }
+
+    match /wertungen/{klasse}/runden/{code} {
+      allow read, write: if istLeitung();
+    }
+
+    match /spiele/{code} {
+      // Öffentlich mit dem Code: Titel, Status, Zeiten, Vornamen der Klassenliste, Rangliste.
+      allow get: if true;
+      allow list: if istLeitung();
+      allow create, update, delete: if istLeitung();
+
+      match /inhalt/{id} {
+        allow get: if spiel(code).status != 'warten' || istLeitung();
+        allow write: if istLeitung();
+      }
+
+      // Reserviert einen Teamnamen pro Spiel (normalisiert). Ein zweites Team mit gleichem Namen scheitert,
+      // weil das Dokument schon existiert und Überschreiben nicht erlaubt ist.
+      match /namen/{n} {
+        allow get: if true;
+        allow create: if n.size() <= 40
+          && request.resource.data.keys().hasOnly(['zeit'])
+          && request.resource.data.zeit == request.time
+          && spiel(code).status != 'beendet';
+        allow delete: if istLeitung();
+      }
+
+      match /teams/{schluessel} {
+        allow get: if true;
+        allow list: if istLeitung();
+        allow create: if istLeitung() || (
+          schluessel.size() >= 20 && schluessel.size() <= 64
+          && request.resource.data.keys().hasOnly(['teamId', 'name', 'mitglieder', 'beigetreten', 'ersetzt', 'stand'])
+          && request.resource.data.keys().hasAll(['teamId', 'name', 'mitglieder', 'beigetreten'])
+          && request.resource.data.teamId is string && request.resource.data.teamId.size() <= 32
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 24
+          && request.resource.data.mitglieder is list && request.resource.data.mitglieder.size() <= 3
+          && request.resource.data.beigetreten == request.time
+          && request.resource.data.get('ersetzt', false) == false
+          && request.resource.data.get('stand', null) == null
+          && spiel(code).status != 'beendet');
+        allow update, delete: if istLeitung();
+      }
+
+      match /eingaben/{id} {
+        allow read: if istLeitung();
+        allow create: if request.resource.data.keys().hasOnly(['schluessel', 'art', 'etappe', 'stufe', 'wert', 'zeit'])
+          && request.resource.data.art in ['versuch', 'tipp', 'code']
+          && request.resource.data.etappe is int
+          && request.resource.data.stufe is int
+          && request.resource.data.wert is string && request.resource.data.wert.size() <= 2000
+          && request.resource.data.schluessel is string
+          && request.resource.data.zeit == request.time
+          && spiel(code).status == 'laeuft'
+          && get(/databases/$(database)/documents/spiele/$(code)/teams/$(request.resource.data.schluessel)).data.get('ersetzt', false) == false;
+        allow delete: if istLeitung();
+      }
+    }
+  }
+}
