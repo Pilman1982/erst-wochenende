@@ -102,3 +102,10 @@ test('Prüfwerkzeug: Exit-Code 1 bei Fehlern, 0 ohne', () => {
   assert.equal(spawnSync(process.execPath, [werkzeug, kaputt]).status, 1);
   assert.equal(spawnSync(process.execPath, [werkzeug, DEMO_PFAD]).status, 0);
 });
+
+test('Hinweis, wenn die Stücke den Code schon in der Reihenfolge der Etappen ergeben', () => {
+  const r = demo();
+  r.schluss.codes = [r.etappen.map(e => e.stueck).join('')];
+  assert.match(pruefeRunde(r).hinweise.join(), /Reihenfolge der Etappen/);
+  assert.deepEqual(pruefeRunde(demo()).hinweise, []);
+});

@@ -63,6 +63,9 @@ export function pruefeRunde(runde) {
   else if (etappen.length && buchstaben(codes[0]) !== buchstaben(etappen.map(e => e.stueck ?? '').join(''))) {
     fehler.push(`Code «${codes[0]}» lässt sich nicht aus den Stücken bilden.`);
   }
+  if (codes.length && etappen.length && normalisiere(etappen.map(e => e.stueck ?? '').join('')) === normalisiere(codes[0])) {
+    hinweise.push('Die Stücke ergeben den Code schon in der Reihenfolge der Etappen. Für mehr Knobeln die Stücke anders verteilen.');
+  }
   if (leer(s.hinweis)) fehler.push('schluss.hinweis fehlt.');
   if (!etappen.some(e => e.beamer) && s.beamer !== true) fehler.push('Beamer: Mindestens eine Angabe muss nur auf dem Beamer stehen.');
   const faecher = new Set(etappen.map(e => e.fach));

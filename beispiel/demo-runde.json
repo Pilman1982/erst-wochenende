@@ -2,7 +2,10 @@
   "id": "HS26_SW0",
   "semester": "HS26",
   "titel": "Demo: Erst Wochenende, wenn der Testlauf klappt",
-  "wochen": { "KUT": 0, "HYLM": 0 },
+  "wochen": {
+    "KUT": 0,
+    "HYLM": 0
+  },
   "einFach": null,
   "szene": "Freitag, 15.40 Uhr. Im Schulhotel läuft ein Testlauf für das neue Freitagsrätsel. Erst Wochenende, wenn alle fünf Stationen geschafft sind. Diese Runde ist nur zum Ausprobieren und hat nichts mit dem Unterricht zu tun.",
   "etappen": [
@@ -11,11 +14,21 @@
       "fach": "KUT",
       "art": "zahl",
       "auftrag": "Ein Testmenü kostet Fr. 18.00 pro Person. Wie viel kostet es für einen Tisch mit 4 Personen?",
-      "daten": { "einheit": "Fr." },
-      "loesung": { "werte": [72], "toleranz": 0 },
+      "daten": {
+        "einheit": "Fr."
+      },
+      "loesung": {
+        "werte": [
+          72
+        ],
+        "toleranz": 0
+      },
       "beamer": null,
-      "tipps": ["Es ist eine Multiplikation.", "4 mal 18."],
-      "stueck": "P",
+      "tipps": [
+        "Es ist eine Multiplikation.",
+        "4 mal 18."
+      ],
+      "stueck": "S",
       "erklaerung": "4 × Fr. 18.00 = Fr. 72.00.",
       "lernziel": "Demo",
       "bezug": "Demo"
@@ -25,11 +38,34 @@
       "fach": "HYLM",
       "art": "fehlerbild",
       "auftrag": "Auf dem Beamer steht die Bestellung. Tippen Sie alle Zeilen des Lieferscheins an, die nicht zur Bestellung passen.",
-      "daten": { "zeilen": ["Brot 2 kg", "Milch 3 l", "Eier 30 Stück", "Butter 1 kg", "Salz 500 g"] },
-      "loesung": [1, 3],
-      "beamer": { "titel": "Bestellung", "zeilen": ["Brot 2 kg", "Milch 5 l", "Eier 30 Stück", "Butter 2 kg", "Salz 500 g"] },
-      "tipps": ["Vergleichen Sie die Mengen Zeile für Zeile.", "Zwei Zeilen stimmen nicht."],
-      "stueck": "A",
+      "daten": {
+        "zeilen": [
+          "Brot 2 kg",
+          "Milch 3 l",
+          "Eier 30 Stück",
+          "Butter 1 kg",
+          "Salz 500 g"
+        ]
+      },
+      "loesung": [
+        1,
+        3
+      ],
+      "beamer": {
+        "titel": "Bestellung",
+        "zeilen": [
+          "Brot 2 kg",
+          "Milch 5 l",
+          "Eier 30 Stück",
+          "Butter 2 kg",
+          "Salz 500 g"
+        ]
+      },
+      "tipps": [
+        "Vergleichen Sie die Mengen Zeile für Zeile.",
+        "Zwei Zeilen stimmen nicht."
+      ],
+      "stueck": "U",
       "erklaerung": "Milch (3 statt 5 l) und Butter (1 statt 2 kg) passen nicht zur Bestellung.",
       "lernziel": "Demo",
       "bezug": "Demo"
@@ -39,11 +75,30 @@
       "fach": "KUT",
       "art": "zuordnen",
       "auftrag": "Ordnen Sie jedes Produkt der richtigen Gruppe zu.",
-      "daten": { "begriffe": ["Apfel", "Karotte", "Birne", "Lauch"], "gruppen": ["Obst", "Gemüse"] },
-      "loesung": [0, 1, 0, 1],
+      "daten": {
+        "begriffe": [
+          "Apfel",
+          "Karotte",
+          "Birne",
+          "Lauch"
+        ],
+        "gruppen": [
+          "Obst",
+          "Gemüse"
+        ]
+      },
+      "loesung": [
+        0,
+        1,
+        0,
+        1
+      ],
       "beamer": null,
-      "tipps": ["Zwei Produkte wachsen am Baum.", "Apfel und Birne sind Obst."],
-      "stueck": "U",
+      "tipps": [
+        "Zwei Produkte wachsen am Baum.",
+        "Apfel und Birne sind Obst."
+      ],
+      "stueck": "P",
       "erklaerung": "Apfel und Birne sind Obst, Karotte und Lauch sind Gemüse.",
       "lernziel": "Demo",
       "bezug": "Demo"
@@ -53,10 +108,20 @@
       "fach": "HYLM",
       "art": "reihenfolge",
       "auftrag": "Bringen Sie die Tage in die Reihenfolge der Woche.",
-      "daten": { "elemente": ["Montag", "Mittwoch", "Freitag", "Sonntag"] },
+      "daten": {
+        "elemente": [
+          "Montag",
+          "Mittwoch",
+          "Freitag",
+          "Sonntag"
+        ]
+      },
       "beamer": null,
-      "tipps": ["Die Woche beginnt am Montag.", "Sonntag kommt zuletzt."],
-      "stueck": "S",
+      "tipps": [
+        "Die Woche beginnt am Montag.",
+        "Sonntag kommt zuletzt."
+      ],
+      "stueck": "E",
       "erklaerung": "Montag, Mittwoch, Freitag, Sonntag.",
       "lernziel": "Demo",
       "bezug": "Demo"
@@ -67,10 +132,17 @@
       "art": "text",
       "auftrag": "Welcher Tag folgt in der Liste aus Etappe 4 auf den Tag, an dem dieses Spiel gespielt wird?",
       "daten": {},
-      "loesung": { "werte": ["Sonntag"] },
+      "loesung": {
+        "werte": [
+          "Sonntag"
+        ]
+      },
       "beamer": null,
-      "tipps": ["Gespielt wird am Freitag.", "Schauen Sie in Ihre Liste aus Etappe 4."],
-      "stueck": "E",
+      "tipps": [
+        "Gespielt wird am Freitag.",
+        "Schauen Sie in Ihre Liste aus Etappe 4."
+      ],
+      "stueck": "A",
       "erklaerung": "Gespielt wird am Freitag; in der Liste folgt der Sonntag.",
       "lernziel": "Demo",
       "bezug": "Demo"
@@ -79,6 +151,8 @@
   "schluss": {
     "hinweis": "Ordnen Sie die fünf Stücke zu einem Wort für eine kurze Unterbrechung.",
     "beamer": true,
-    "codes": ["PAUSE"]
+    "codes": [
+      "PAUSE"
+    ]
   }
 }

@@ -111,7 +111,7 @@ export const TEXTE = {
   'leitung.zuruecksetzenFrage': 'Alle Punkte dieser Klasse löschen? Das lässt sich nicht rückgängig machen.',
   'leitung.zuruecksetzenJa': 'Punkte löschen',
   'leitung.keineWertung': 'Noch keine Runde gespielt.',
-  'leitung.rundenGespielt': '{n} Runden gespielt',
+  'leitung.rundenGespielt': 'Gespielte Runden: {n}',
 
   'tabelle.rang': 'Rang',
   'tabelle.name': 'Name',

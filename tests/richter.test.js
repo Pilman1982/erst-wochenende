@@ -20,7 +20,7 @@ test('richtiger Durchlauf ohne Fehler', () => {
   assert.equal(s.zeitMs, 400 * S);
   assert.equal(s.strafeMs, 0);
   assert.equal(s.aktuell, 5);
-  assert.deepEqual(s.stuecke, ['P', 'A', 'U', 'S', 'E']);
+  assert.deepEqual(s.stuecke, ['S', 'U', 'P', 'E', 'A']);
   assert.equal(s.letzteLoesungMs, START + 300 * S);
   assert.equal(s.anzahlEingaben, 6);
 });
