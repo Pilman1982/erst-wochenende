@@ -136,6 +136,8 @@ export const TEXTE = {
   'beamer.uebertragenJa': 'Übertragen',
   'beamer.uebertragenQr': 'Mit dem neuen Handy scannen: Team «{name}»',
   'beamer.schliessen': 'Schliessen',
+  'beamer.qrZeigen': 'QR-Code zeigen',
+  'beamer.qrWarnung': 'Der Laptop hängt am Beamer: Schalten Sie das Bild kurz stumm, bevor Sie den Code zeigen. Wer den Code scannt, spielt für dieses Team. Er verschwindet nach 30 Sekunden.',
   'beamer.angaben': 'Angaben nur hier',
   'beamer.etappeKurz': 'Etappe {nr}',
   'beamer.schluss': 'Zum Wochenend-Code',

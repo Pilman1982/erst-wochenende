@@ -65,24 +65,15 @@ export async function erstelleFirebaseStore(config, { lade = name => import(`${C
   const eingabeListe = code => collection(db, 'spiele', String(code), 'eingaben');
   const wertungListe = k => collection(db, 'wertungen', String(k), 'runden');
 
-  // ----- Zeit: versatz = Serverzeit minus eigene Uhr, geschätzt beim ersten eigenen Zeitstempel -----
-  let versatz = 0, versatzBekannt = false;
-  const jetzt = () => Date.now() + versatz;
-  function lerneVersatz(ms) {
-    if (versatzBekannt || !Number.isFinite(ms)) return;
-    versatz = Math.round(ms - Date.now());
-    versatzBekannt = true;
-  }
+  // ----- Zeit: die Uhr des Geräts. Handys und Laptops stellen ihre Uhr übers Netz; eine Schätzung aus alten
+  // Zeitstempeln (z. B. dem Start) wäre falsch, sobald eine Seite erst nach dem Start öffnet. -----
+  const jetzt = () => Date.now();
   function mitZeiten(snap, felder) {
     const d = snap.data({ serverTimestamps: 'estimate' });
     for (const f of felder) if (istZeit(d[f])) d[f] = Math.round(d[f].toMillis());
     return d;
   }
-  const spielAus = snap => {
-    const d = mitZeiten(snap, ['start', 'ende', 'erstellt']);
-    if (!snap.metadata?.hasPendingWrites && Number.isFinite(d.start)) lerneVersatz(d.start);
-    return { ...d, code: snap.id };
-  };
+  const spielAus = snap => ({ ...mitZeiten(snap, ['start', 'ende', 'erstellt']), code: snap.id });
   const teamAus = snap => mitZeiten(snap, ['beigetreten']);
 
   function lausche(ziel, lesen, cb) {
@@ -165,6 +156,7 @@ export async function erstelleFirebaseStore(config, { lade = name => import(`${C
         return { id: d.id, ...e, wert: gelesen, zeitMs: zeit };
       }).filter(e => Number.isFinite(e.zeitMs)), cb),
       async schreibeStaende(code, liste, rangliste) {
+        if (!liste.length && !rangliste) return;
         for (let i = 0; i < Math.max(liste.length, 1); i += 400) {
           const stapel = writeBatch(db);
           for (const { schluessel, stand } of liste.slice(i, i + 400)) stapel.update(teamRef(code, schluessel), { stand });
@@ -177,7 +169,7 @@ export async function erstelleFirebaseStore(config, { lade = name => import(`${C
         if (!alt.exists() || alt.get('ersetzt')) throw fehler('nichtGefunden');
         const neu = zufallsKennung(24);
         const stapel = writeBatch(db);
-        stapel.set(teamRef(code, neu), { ...alt.data(), ersetzt: false });
+        stapel.set(teamRef(code, neu), { ...alt.data(), ersetzt: false, uebertragen: true });
         stapel.update(teamRef(code, schluessel), { ersetzt: true });
         await versuche(() => stapel.commit());
         return neu;
@@ -226,7 +218,7 @@ export async function erstelleFirebaseStore(config, { lade = name => import(`${C
           status: 'warten', rundeId: runde.id, titel: runde.titel, klasseId: klasse.id, personen: [...klasse.personen],
           start: null, ende: null, hostUid: auth.currentUser?.uid ?? null, erstellt: serverTimestamp(), rangliste: [],
         });
-        stapel.set(inhaltRef(code), { json: JSON.stringify(oeffentlicherTeil(runde)) });
+        stapel.set(inhaltRef(code), { json: JSON.stringify(oeffentlicherTeil(runde, zufallsKennung(16))) });
         await versuche(() => stapel.commit());
         return code;
       },
@@ -244,9 +236,7 @@ export async function erstelleFirebaseStore(config, { lade = name => import(`${C
       },
       beobachten: (code, cb) => lausche(spielRef(code), snap => (snap.exists() ? spielAus(snap) : null), cb),
       async nachsehen(code) {
-        const d = await restLesen('spiele/' + encodeURIComponent(String(code)));
-        if (d && Number.isFinite(d.start)) lerneVersatz(d.start);
-        return d;
+        return restLesen('spiele/' + encodeURIComponent(String(code)));
       },
       async handyInhalt(code) {
         try {

@@ -5,7 +5,7 @@ import { h, leere, svg, zeitText, rueckfrage, fenster, meldung, fehlerText, fach
 import { T } from '../texte.js';
 import { qrSvg } from '../qr.js';
 import ton from '../ton.js';
-import { berechneAlles, geaenderte } from '../logik/leitung-schleife.js';
+import { berechneAlles, geaenderte, gleich, wertungsEintrag } from '../logik/leitung-schleife.js';
 import { semesterTabelleHtml } from './leitung.js';
 import { UHRZEICHEN } from './start.js';
 
@@ -29,7 +29,7 @@ export function zeige(wurzel, ctx, code) {
     let spiel = null, runde = null, teams = [], eingaben = [];
     let phase = null, schritt = 0;          // Phase im beendeten Spiel: podest, aufloesung, wertung
     let fertigeBekannt = null;               // für den Ton, wenn ein Team ins Wochenende kommt
-    let rechnenGeplant = null, wertungGespeichert = false;
+    let rechnenGeplant = null, wertungGespeichert = null;
     const uhrElemente = new Set();
     const takt = setInterval(() => {
       if (!spiel?.start) return;
@@ -68,22 +68,23 @@ export function zeige(wurzel, ctx, code) {
       if (!spiel || !runde) return;
       const { staende, rangliste } = berechneAlles(runde, spiel, teams, eingaben);
       const neu = geaenderte(teams, staende);
-      const rangNeu = JSON.stringify(rangliste) !== JSON.stringify(spiel.rangliste || []);
+      // Vergleich mit sortierten Feldern: Firestore liefert Felder sortiert zurück; ein Textvergleich schriebe endlos.
+      const rangNeu = !gleich(rangliste, spiel.rangliste || []);
       if (neu.length || rangNeu) {
-        try { await store.leitung.schreibeStaende(code, neu, rangliste); }
+        try { await store.leitung.schreibeStaende(code, neu, rangNeu ? rangliste : null); }
         catch (e) { meldung(fehlerText(e)); }
       }
       const fertige = new Set(rangliste.filter(r => r.fertig).map(r => r.teamId));
       if (fertigeBekannt && [...fertige].some(id => !fertigeBekannt.has(id))) ton.effekt('richtig');
       fertigeBekannt = fertige;
-      if (spiel.status === 'beendet' && Number.isFinite(spiel.ende) && !wertungGespeichert) {
-        wertungGespeichert = true;
-        try {
-          await store.wertung.speichere(spiel.klasseId, code, {
-            rundeId: runde.id, titel: runde.titel, datum: spiel.ende,
-            ergebnisse: rangliste.map(r => ({ name: r.name, mitglieder: r.mitglieder, rang: r.rang, punkte: r.punkte, fertig: r.fertig, zeitMs: r.zeitMs, geloest: r.geloest })),
-          });
-        } catch (e) { wertungGespeichert = false; meldung(fehlerText(e)); }
+      // Wertung bei jeder Änderung neu speichern (gleiche Kennung = überschreiben): Späte Eingaben und die
+      // endgültige Zeit des Servers kommen so noch hinein.
+      if (spiel.status === 'beendet' && Number.isFinite(spiel.ende)) {
+        const eintrag = wertungsEintrag(runde, spiel, rangliste);
+        if (!gleich(eintrag, wertungGespeichert)) {
+          try { await store.wertung.speichere(spiel.klasseId, code, eintrag); wertungGespeichert = eintrag; }
+          catch (e) { meldung(fehlerText(e)); }
+        }
       }
     }
 
@@ -154,7 +155,17 @@ export function zeige(wurzel, ctx, code) {
           if (!t || !(await rueckfrage(T('beamer.uebertragenFrage', { name: r.name }), T('beamer.uebertragenJa')))) return;
           try {
             const neu = await store.leitung.teamUebertragen(code, t.schluessel);
-            fenster(h('p', null, T('beamer.uebertragenQr', { name: r.name })), h('div', { class: 'qr' }, svg(qrSvg(ctx.beitrittsAdresse(code, neu)))));
+            // Der Laptop hängt am Beamer: Der QR-Code erscheint erst auf Klick und verschwindet nach 30 Sekunden.
+            const platz = h('div', { class: 'qr' });
+            const zeigen = h('button', {
+              class: 'knopf',
+              onclick: () => {
+                zeigen.remove();
+                platz.append(svg(qrSvg(ctx.beitrittsAdresse(code, neu))));
+                setTimeout(() => d.close(), 30_000);
+              },
+            }, T('beamer.qrZeigen'));
+            const d = fenster(h('p', null, T('beamer.uebertragenQr', { name: r.name })), h('p', { class: 'hilfe' }, T('beamer.qrWarnung')), platz, zeigen);
           } catch (e) { meldung(fehlerText(e)); }
         },
       }, '⇄');

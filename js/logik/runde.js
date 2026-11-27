@@ -97,8 +97,11 @@ function gemischt(liste, startwert) {
   return a;
 }
 
-/** Was die Handys sehen dürfen: ohne Lösungen, Tipps, Stücke, Erklärungen und ohne Beamer-Inhalte. */
-export function oeffentlicherTeil(runde) {
+/**
+ * Was die Handys sehen dürfen: ohne Lösungen, Tipps, Stücke, Erklärungen und ohne Beamer-Inhalte.
+ * geheim: zufälliger Text pro Spiel, damit sich die Mischung einer Reihenfolge nicht aus dem Code nachrechnen lässt.
+ */
+export function oeffentlicherTeil(runde, geheim = '') {
   return {
     id: runde.id,
     titel: runde.titel,
@@ -108,7 +111,7 @@ export function oeffentlicherTeil(runde) {
       fach: e.fach,
       art: e.art,
       auftrag: e.auftrag,
-      daten: e.art === 'reihenfolge' ? { elemente: gemischt(e.daten.elemente, `${runde.id}#${i}`) } : structuredClone(e.daten),
+      daten: e.art === 'reihenfolge' ? { elemente: gemischt(e.daten.elemente, `${geheim}#${runde.id}#${i}`) } : structuredClone(e.daten),
       beamer: e.beamer ? { titel: e.beamer.titel } : null,
       tippAnzahl: e.tipps.length,
     })),

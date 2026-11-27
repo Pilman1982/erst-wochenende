@@ -42,3 +42,9 @@ test('Teams: auflisten und ändern nur die Leitung', () => {
   assert.ok(t.some(r => r.was === 'list' && r.wenn === 'istLeitung()'));
   assert.ok(t.some(r => r.was === 'update, delete' && r.wenn === 'istLeitung()'));
 });
+
+test('Ein Handy kann beim Beitreten keine Übertrag-Marke setzen', () => {
+  const t = block('/teams/{schluessel}');
+  const hasOnly = t.match(/hasOnly\(\[([^\]]+)\]\)/)[1];
+  assert.ok(!hasOnly.includes('uebertragen'));
+});

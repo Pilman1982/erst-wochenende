@@ -28,7 +28,7 @@ test('Zwei Teams: Rangliste und Stände', () => {
 });
 
 test('Übertragenes Team behält Etappen und Strafen, zählt einmal', () => {
-  const teams = [team('alt', 'A', 'Alpha', ['Anna'], 0, true), team('neu', 'A', 'Alpha', ['Anna'], 0)];
+  const teams = [team('alt', 'A', 'Alpha', ['Anna'], 0, true), { ...team('neu', 'A', 'Alpha', ['Anna'], 0), uebertragen: true }];
   const eingaben = [richtig('alt', 0, 5), ein('alt', 'versuch', 1, 10, [2]), richtig('neu', 1, 30)];
   const { staende, rangliste } = berechneAlles(runde, spiel, teams, eingaben);
   assert.equal(staende.get('neu').aktuell, 2);

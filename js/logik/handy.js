@@ -15,3 +15,16 @@ export function rueckmeldung(alt, neu) {
   }
   return null;
 }
+
+/** So lange wartet das Handy auf ein Urteil, bevor es annimmt, dass eine Eingabe verloren ging. */
+export const URTEIL_GEDULD_MS = 45_000;
+
+/**
+ * Ging eine Eingabe verloren (Seite neu geladen, bevor sie beim Server war), bliebe «gesendet» für immer zu hoch.
+ * Nach URTEIL_GEDULD_MS ohne Urteil gilt der Stand vom Server.
+ */
+export function heileGesendet(gesendet, stand, seitSendenMs) {
+  const verarbeitet = stand?.anzahlEingaben ?? 0;
+  if (gesendet > verarbeitet && seitSendenMs < URTEIL_GEDULD_MS) return gesendet;
+  return Math.min(gesendet, verarbeitet);
+}

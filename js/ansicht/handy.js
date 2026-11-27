@@ -4,7 +4,7 @@ import { h, leere, svg, zeitText, rueckfrage, fehlerText, fachBand, marke } from
 import { T } from '../texte.js';
 import { TIPP_MS, FEHLVERSUCH_MS, FALSCHER_CODE_MS } from '../logik/regeln.js';
 import { naechsterCheck } from '../logik/waechter.js';
-import { wartetAufUrteil, rueckmeldung } from '../logik/handy.js';
+import { wartetAufUrteil, rueckmeldung, heileGesendet } from '../logik/handy.js';
 import { eingabeFuer } from './etappen.js';
 import { UHRZEICHEN } from './start.js';
 
@@ -39,6 +39,7 @@ export function zeige(wurzel, ctx, code) {
   let schluessel = lager.getItem(schluesselName);
   let spiel, team, inhalt = null, inhaltLaedt = false;
   let gesendet = 0;
+  let zuletztGesendet = 0;        // Date.now() der letzten eigenen Eingabe
   let bildschirm = '';            // Kennung des gezeichneten Bildschirms; nur bei Wechsel neu zeichnen
   let letzterStand = null, meldungText = null;
   let letzteAenderung = Date.now();
@@ -108,6 +109,11 @@ export function zeige(wurzel, ctx, code) {
       const veraltet = (s && spiel && s.status !== spiel.status) || (t && team && JSON.stringify(t.stand) !== JSON.stringify(team.stand));
       if (s) neuesSpiel({ ...spiel, ...s });
       if (t) neuesTeam({ ...team, ...t });
+      if (t && gesendet > 0) {
+        // Eingabe verloren gegangen (Seite neu geladen, bevor sie beim Server war)? Dann gilt der Stand vom Server.
+        const geheilt = heileGesendet(gesendet, t.stand, Date.now() - zuletztGesendet);
+        if (geheilt !== gesendet) { gesendet = geheilt; merkeGesendet(); aktualisiereDynamisch(); }
+      }
       if (veraltet) store.verbindungNeu();
     } catch { /* nächster Versuch beim nächsten Takt */ }
     letzteAenderung = Date.now();
@@ -203,6 +209,7 @@ export function zeige(wurzel, ctx, code) {
   async function schicke(eingabe) {
     meldungText = null;
     gesendet++;
+    zuletztGesendet = Date.now();
     merkeGesendet();
     aktualisiereDynamisch();
     try { await store.team.eingeben(code, schluessel, eingabe); }

@@ -79,7 +79,7 @@ export function erstelleDemoStore({ speicher = globalThis.localStorage, kanal, j
         const teams = teamsVon(code);
         if (!teams[schluessel] || teams[schluessel].ersetzt) throw fehler('nichtGefunden');
         const neu = zufallsKennung(24);
-        teams[neu] = { ...kopie(teams[schluessel]), ersetzt: false };
+        teams[neu] = { ...kopie(teams[schluessel]), ersetzt: false, uebertragen: true };
         teams[schluessel].ersetzt = true;
         schreib('teams:' + code, teams);
         melde('teams:' + code);
@@ -122,7 +122,7 @@ export function erstelleDemoStore({ speicher = globalThis.localStorage, kanal, j
           code, status: 'warten', rundeId: runde.id, titel: runde.titel, klasseId: klasse.id, personen: [...klasse.personen],
           start: null, ende: null, hostUid: k.uid, erstellt: jetzt(), rangliste: [],
         });
-        schreib('inhalt:' + code, oeffentlicherTeil(runde));
+        schreib('inhalt:' + code, oeffentlicherTeil(runde, zufallsKennung(16)));
         melde('spiel:' + code);
         return code;
       },
